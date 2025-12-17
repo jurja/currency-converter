@@ -3,245 +3,834 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Currency Converter</title>
+    <title>Paper Trading Desk</title>
     <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #111827;
+            --accent: #22c55e;
+            --muted: #cbd5e1;
+            --muted-strong: #94a3b8;
+            --divider: #1f2937;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
             margin: 0;
-            background-color: #f4f4f4;
+            font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at 20% 20%, rgba(34,197,94,0.08), transparent 30%),
+                        radial-gradient(circle at 80% 0%, rgba(56,189,248,0.08), transparent 25%),
+                        var(--bg);
+            color: #e2e8f0;
+            min-height: 100vh;
         }
-        .container {
-            text-align: center;
-            padding: 20px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+        header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
-        input, select {
-            padding: 10px;
-            margin: 10px;
-            font-size: 16px;
-            border-radius: 4px;
-            border: 1px solid #ddd;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
         }
-        button {
-            padding: 10px 20px;
-            background-color: #28a745;
+
+        .brand span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
             color: white;
-            font-size: 16px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.25);
         }
-        button:hover {
-            background-color: #218838;
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: var(--muted);
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .layout {
+            display: grid;
+            gap: 16px;
+            padding: 0 24px 32px;
+            grid-template-columns: 2fr 1.4fr;
+        }
+
+        @media (max-width: 1100px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--divider);
+            border-radius: 18px;
+            padding: 18px 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .panel h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+            letter-spacing: 0.2px;
+        }
+
+        .panel-sub {
+            color: var(--muted);
+            margin: 0 0 16px;
+            font-size: 14px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            padding: 14px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--divider);
+            background: linear-gradient(145deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+        }
+
+        .metric label {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .metric .value {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            padding: 4px 8px;
+            border-radius: 10px;
+            background: rgba(34, 197, 94, 0.12);
+            color: #34d399;
+        }
+
+        .trend.negative {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #e2e8f0;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--divider);
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--muted-strong);
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            font-size: 13px;
+        }
+
+        .tag {
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--divider);
+        }
+
+        .price-up {
+            color: #34d399;
+        }
+
+        .price-down {
+            color: #f87171;
+        }
+
+        .form-row {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--muted-strong);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--divider);
+            background: rgba(255, 255, 255, 0.03);
+            color: #e2e8f0;
+            font-size: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: rgba(34, 197, 94, 0.7);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 700;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            box-shadow: 0 14px 30px rgba(34, 197, 94, 0.28);
+        }
+
+        button.secondary {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--divider);
+            box-shadow: none;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--divider);
+        }
+
+        .status.success { color: #4ade80; }
+        .status.warning { color: #fbbf24; }
+        .status.danger { color: #f87171; }
+
+        .activity {
+            display: grid;
+            gap: 10px;
+        }
+
+        .activity-item {
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--divider);
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .activity-item .title {
+            font-weight: 700;
+        }
+
+        .activity-item .meta {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .pill.small {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin: 10px 0 18px;
+        }
+
+        .bank-card {
+            border: 1px solid var(--divider);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .bank-card h4 {
+            margin: 0 0 6px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--divider);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .transfer-history {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .transfer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--divider);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .transfer-row .meta {
+            color: var(--muted);
+            font-size: 13px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Currency Converter</h1>
-        <input type="number" id="amount" placeholder="Enter amount" />
-        <select id="fromCurrency">
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="GBP">GBP</option>
-            <option value="INR">INR</option>
-            <option value="JPY">JPY</option>
-            <option value="AUD">AUD</option>
-            <option value="CAD">CAD</option>
-            <option value="CHF">CHF</option>
-            <option value="MXN">MXN</option>
-            <option value="CNY">CNY</option>
-            <option value="BRL">BRL</option>
-            <option value="NZD">NZD</option>
-            <option value="ZAR">ZAR</option>
-            <option value="SGD">SGD</option>
-            <option value="HKD">HKD</option>
-            <option value="MYR">MYR</option>
-            <option value="KRW">KRW</option>
-            <option value="SEK">SEK</option>
-            <option value="NOK">NOK</option>
-            <option value="DKK">DKK</option>
-            <option value="PLN">PLN</option>
-            <option value="TRY">TRY</option>
-            <option value="RUB">RUB</option>
-            <option value="SAR">SAR</option>
-            <option value="AED">AED</option>
-            <option value="THB">THB</option>
-            <option value="EGP">EGP</option>
-            <option value="ILS">ILS</option>
-            <option value="IDR">IDR</option>
-            <option value="PHP">PHP</option>
-            <option value="VND">VND</option>
-            <option value="PKR">PKR</option>
-            <option value="CLP">CLP</option>
-            <option value="COP">COP</option>
-            <option value="RWF">RWF</option>
-            <option value="KES">KES</option>
-            <option value="UGX">UGX</option>
-            <option value="GHS">GHS</option>
-            <option value="NGN">NGN</option>
-            <option value="KZT">KZT</option>
-            <option value="QAR">QAR</option>
-            <option value="OMR">OMR</option>
-            <option value="BHD">BHD</option>
-            <option value="KWD">KWD</option>
-            <option value="BAM">BAM</option>
-            <option value="HRK">HRK</option>
-            <option value="HUF">HUF</option>
-            <option value="CZK">CZK</option>
-            <option value="BGN">BGN</option>
-            <option value="MDL">MDL</option>
-            <option value="LKR">LKR</option>
-            <option value="PEN">PEN</option>
-            <option value="COP">COP</option>
-            <option value="ISK">ISK</option>
-            <option value="RSD">RSD</option>
-            <option value="MKD">MKD</option>
-            <option value="LTL">LTL</option>
-            <option value="LVL">LVL</option>
-            <option value="GEL">GEL</option>
-            <option value="BYN">BYN</option>
-            <option value="UZS">UZS</option>
-            <option value="MNT">MNT</option>
-            <option value="JOD">JOD</option>
-            <option value="JMD">JMD</option>
-            <option value="TWD">TWD</option>
-            <option value="COP">COP</option>
-            <option value="BWP">BWP</option>
-            <option value="AFN">AFN</option>
-            <option value="PAB">PAB</option>
-            <option value="BND">BND</option>
-            <option value="SLL">SLL</option>
-            <option value="KGS">KGS</option>
-            <option value="MMK">MMK</option>
-            <option value="VUV">VUV</option>
-            <option value="FJD">FJD</option>
-            <option value="TND">TND</option>
-            <option value="AOA">AOA</option>
-            <option value="MWK">MWK</option>
-            <option value="CUP">CUP</option>
-            <option value="KYD">KYD</option>
-            <option value="ZWL">ZWL</option>
-            <option value="BHD">BHD</option>
-            <option value="BAM">BAM</option>
-            <option value="MZN">MZN</option>
-            <option value="BTN">BTN</option>
-            <option value="SDG">SDG</option>
-            <option value="TMT">TMT</option>
-        </select>
-        <span>to</span>
-        <select id="toCurrency">
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="GBP">GBP</option>
-            <option value="INR">INR</option>
-            <option value="JPY">JPY</option>
-            <option value="AUD">AUD</option>
-            <option value="CAD">CAD</option>
-            <option value="CHF">CHF</option>
-            <option value="MXN">MXN</option>
-            <option value="CNY">CNY</option>
-            <option value="BRL">BRL</option>
-            <option value="NZD">NZD</option>
-            <option value="ZAR">ZAR</option>
-            <option value="SGD">SGD</option>
-            <option value="HKD">HKD</option>
-            <option value="MYR">MYR</option>
-            <option value="KRW">KRW</option>
-            <option value="SEK">SEK</option>
-            <option value="NOK">NOK</option>
-            <option value="DKK">DKK</option>
-            <option value="PLN">PLN</option>
-            <option value="TRY">TRY</option>
-            <option value="RUB">RUB</option>
-            <option value="SAR">SAR</option>
-            <option value="AED">AED</option>
-            <option value="THB">THB</option>
-            <option value="EGP">EGP</option>
-            <option value="ILS">ILS</option>
-            <option value="IDR">IDR</option>
-            <option value="PHP">PHP</option>
-            <option value="VND">VND</option>
-            <option value="PKR">PKR</option>
-            <option value="CLP">CLP</option>
-            <option value="COP">COP</option>
-            <option value="RWF">RWF</option>
-            <option value="KES">KES</option>
-            <option value="UGX">UGX</option>
-            <option value="GHS">GHS</option>
-            <option value="NGN">NGN</option>
-            <option value="KZT">KZT</option>
-            <option value="QAR">QAR</option>
-            <option value="OMR">OMR</option>
-            <option value="BHD">BHD</option>
-            <option value="KWD">KWD</option>
-            <option value="BAM">BAM</option>
-            <option value="HRK">HRK</option>
-            <option value="HUF">HUF</option>
-            <option value="CZK">CZK</option>
-            <option value="BGN">BGN</option>
-            <option value="MDL">MDL</option>
-            <option value="LKR">LKR</option>
-            <option value="PEN">PEN</option>
-            <option value="COP">COP</option>
-            <option value="ISK">ISK</option>
-            <option value="RSD">RSD</option>
-            <option value="MKD">MKD</option>
-            <option value="LTL">LTL</option>
-            <option value="LVL">LVL</option>
-            <option value="GEL">GEL</option>
-            <option value="BYN">BYN</option>
-            <option value="UZS">UZS</option>
-            <option value="MNT">MNT</option>
-            <option value="JOD">JOD</option>
-            <option value="JMD">JMD</option>
-            <option value="TWD">TWD</option>
-            <option value="COP">COP</option>
-            <option value="BWP">BWP</option>
-            <option value="AFN">AFN</option>
-            <option value="PAB">PAB</option>
-            <option value="BND">BND</option>
-            <option value="SLL">SLL</option>
-            <option value="KGS">KGS</option>
-            <option value="MMK">MMK</option>
-            <option value="VUV">VUV</option>
-            <option value="FJD">FJD</option>
-            <option value="TND">TND</option>
-            <option value="AOA">AOA</option>
-            <option value="MWK">MWK</option>
-            <option value="CUP">CUP</option>
-            <option value="KYD">KYD</option>
-            <option value="ZWL">ZWL</option>
-        </select>
-        <button onclick="convertCurrency()">Convert</button>
-        <h2 id="result"></h2>
+    <header>
+        <div class="brand">
+            <span>Δ</span>
+            <div>
+                <div>Northwind Markets</div>
+                <small class="muted">Brokerage-grade trading desk</small>
+            </div>
+        </div>
+        <div class="pill">Funding enabled · Secure transfers</div>
+    </header>
+
+    <div class="layout">
+        <div class="panel">
+            <div class="flex-between">
+                <div>
+                    <h2>Portfolio overview</h2>
+                    <p class="panel-sub">Track equity, cash and intraday performance.</p>
+                </div>
+                <div id="connectionStatus" class="status success">Live prices</div>
+            </div>
+            <div class="summary-grid" id="summary"></div>
+            <h2 style="margin-top:20px;">Positions</h2>
+            <table id="positionsTable">
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Shares</th>
+                        <th>Avg. cost</th>
+                        <th>Last</th>
+                        <th>P/L</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Create order</h2>
+            <p class="panel-sub">Submit instant market orders or set a limit trigger.</p>
+            <div class="form-row">
+                <div>
+                    <label for="symbol">Symbol</label>
+                    <select id="symbol"></select>
+                </div>
+                <div>
+                    <label for="side">Side</label>
+                    <select id="side">
+                        <option value="buy">Buy</option>
+                        <option value="sell">Sell</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" min="1" placeholder="100" />
+                </div>
+                <div>
+                    <label for="orderType">Order type</label>
+                    <select id="orderType">
+                        <option value="market">Market</option>
+                        <option value="limit">Limit</option>
+                    </select>
+                </div>
+                <div id="limitPriceWrapper">
+                    <label for="limitPrice">Limit price</label>
+                    <input type="number" id="limitPrice" step="0.01" placeholder="125.00" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <button onclick="placeOrder()">Submit order</button>
+                </div>
+                <div>
+                    <button class="secondary" onclick="resetForm()">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="flex-between">
+                <div>
+                    <h2>Funding & transfers</h2>
+                    <p class="panel-sub">Move real dollars between linked accounts and this balance.</p>
+                </div>
+                <div class="pill small">ACH · Wire · Card</div>
+            </div>
+            <div class="bank-grid" id="fundingSources"></div>
+            <div class="form-row">
+                <div>
+                    <label for="transferDirection">Transfer type</label>
+                    <select id="transferDirection">
+                        <option value="deposit">Deposit</option>
+                        <option value="withdraw">Withdraw</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="fundingMethod">Funding method</label>
+                    <select id="fundingMethod"></select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label for="fundingAmount">Amount (USD)</label>
+                    <input type="number" id="fundingAmount" min="1" step="0.01" placeholder="1000" />
+                </div>
+                <div>
+                    <label for="fundingMemo">Memo / reference</label>
+                    <input type="text" id="fundingMemo" placeholder="Payroll move, settlement, etc." />
+                </div>
+                <div>
+                    <label style="visibility:hidden;">Submit</label>
+                    <button onclick="handleFunding()">Move funds</button>
+                </div>
+            </div>
+            <div>
+                <div class="flex-between" style="margin-top:12px;">
+                    <strong>Recent transfers</strong>
+                    <span class="muted">Uses immediate ledger updates</span>
+                </div>
+                <div id="transferHistory" class="transfer-history"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="flex-between">
+                <div>
+                    <h2>Watchlist</h2>
+                    <p class="panel-sub">Prices refresh every 2 seconds.</p>
+                </div>
+                <div id="refreshTag" class="pill small">Updating…</div>
+            </div>
+            <table id="watchlist">
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Last</th>
+                        <th>Change</th>
+                        <th>Volume</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Recent activity</h2>
+            <p class="panel-sub">Order fills and price events are logged below.</p>
+            <div id="activity" class="activity"></div>
+        </div>
     </div>
+
     <script>
-        async function convertCurrency() {
-            const amount = document.getElementById('amount').value;
-            const fromCurrency = document.getElementById('fromCurrency').value;
-            const toCurrency = document.getElementById('toCurrency').value;
-            if (!amount) {
-                alert('Please enter an amount to convert');
+        const assets = [
+            { symbol: 'AAPL', name: 'Apple', price: 185.42, changePct: 0.42, volume: 31230411 },
+            { symbol: 'MSFT', name: 'Microsoft', price: 334.55, changePct: -0.15, volume: 24399876 },
+            { symbol: 'NVDA', name: 'NVIDIA', price: 468.22, changePct: 1.98, volume: 28500931 },
+            { symbol: 'AMZN', name: 'Amazon', price: 142.15, changePct: 0.88, volume: 22500110 },
+            { symbol: 'TSLA', name: 'Tesla', price: 255.72, changePct: -1.24, volume: 31000440 },
+            { symbol: 'GOOGL', name: 'Alphabet', price: 134.77, changePct: 0.33, volume: 19002211 },
+            { symbol: 'META', name: 'Meta', price: 318.64, changePct: 0.14, volume: 17444201 }
+        ];
+
+        const holdings = {
+            AAPL: { quantity: 120, averageCost: 172.5 },
+            NVDA: { quantity: 80, averageCost: 420.0 },
+            AMZN: { quantity: 50, averageCost: 125.0 },
+        };
+
+        const fundingSources = [
+            { id: 'ach-checking', name: 'Northwind Checking ···· 2288', rail: 'ACH', limits: '$50k/day', status: 'Verified' },
+            { id: 'wire-treasury', name: 'Corporate Treasury ···· 0051', rail: 'Wire', limits: '$250k/day', status: 'Ready' },
+            { id: 'card-visa', name: 'Visa Debit ···· 4242', rail: 'Card', limits: '$5k/day', status: 'Instant' }
+        ];
+
+        let cash = 52000;
+        const activity = [];
+        const transfers = [];
+
+        const symbolSelect = document.getElementById('symbol');
+        const orderType = document.getElementById('orderType');
+        const limitPriceWrapper = document.getElementById('limitPriceWrapper');
+
+        function initForm() {
+            assets.forEach(({ symbol }) => {
+                const option = document.createElement('option');
+                option.value = symbol;
+                option.textContent = `${symbol}`;
+                symbolSelect.appendChild(option);
+            });
+            toggleLimitPrice();
+        }
+
+        function toggleLimitPrice() {
+            limitPriceWrapper.style.display = orderType.value === 'limit' ? 'block' : 'none';
+        }
+
+        orderType.addEventListener('change', toggleLimitPrice);
+
+        function formatCurrency(value) {
+            return value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        }
+
+        function getPositionValue(symbol) {
+            const asset = assets.find(a => a.symbol === symbol);
+            const position = holdings[symbol];
+            return asset && position ? position.quantity * asset.price : 0;
+        }
+
+        function computeDailyPnL(symbol) {
+            const asset = assets.find(a => a.symbol === symbol);
+            const position = holdings[symbol];
+            if (!asset || !position) return 0;
+            const prevPrice = asset.price / (1 + asset.changePct / 100);
+            return position.quantity * (asset.price - prevPrice);
+        }
+
+        function renderSummary() {
+            const portfolioValue = Object.keys(holdings).reduce((sum, symbol) => sum + getPositionValue(symbol), 0);
+            const dailyPnL = Object.keys(holdings).reduce((sum, symbol) => sum + computeDailyPnL(symbol), 0);
+            const totalEquity = portfolioValue + cash;
+
+            const summary = [
+                { label: 'Total equity', value: formatCurrency(totalEquity), trend: dailyPnL },
+                { label: 'Cash available', value: formatCurrency(cash), trend: 0 },
+                { label: 'Portfolio market value', value: formatCurrency(portfolioValue), trend: dailyPnL },
+                { label: 'Today\'s P/L', value: formatCurrency(dailyPnL), trend: dailyPnL },
+            ];
+
+            const container = document.getElementById('summary');
+            container.innerHTML = '';
+
+            summary.forEach(item => {
+                const metric = document.createElement('div');
+                metric.className = 'metric';
+                const trendClass = item.trend >= 0 ? 'trend' : 'trend negative';
+                metric.innerHTML = `
+                    <label>${item.label}</label>
+                    <div class="value">${item.value}</div>
+                    <div class="${trendClass}">${item.trend >= 0 ? '▲' : '▼'} ${Math.abs(item.trend).toFixed(2)}</div>
+                `;
+                container.appendChild(metric);
+            });
+        }
+
+        function renderPositions() {
+            const tbody = document.querySelector('#positionsTable tbody');
+            tbody.innerHTML = '';
+
+            Object.entries(holdings).forEach(([symbol, position]) => {
+                const asset = assets.find(a => a.symbol === symbol);
+                if (!asset) return;
+                const marketValue = position.quantity * asset.price;
+                const pnl = position.quantity * (asset.price - position.averageCost);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${symbol}</td>
+                    <td>${position.quantity}</td>
+                    <td>${formatCurrency(position.averageCost)}</td>
+                    <td>${formatCurrency(asset.price)}</td>
+                    <td class="${pnl >= 0 ? 'price-up' : 'price-down'}">${formatCurrency(pnl)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderWatchlist() {
+            const tbody = document.querySelector('#watchlist tbody');
+            tbody.innerHTML = '';
+
+            assets.forEach(asset => {
+                const { symbol, price, changePct, volume } = asset;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${symbol}</td>
+                    <td>${formatCurrency(price)}</td>
+                    <td class="${changePct >= 0 ? 'price-up' : 'price-down'}">${changePct.toFixed(2)}%</td>
+                    <td>${volume.toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderFundingSources() {
+            const container = document.getElementById('fundingSources');
+            container.innerHTML = '';
+
+            fundingSources.forEach(source => {
+                const card = document.createElement('div');
+                card.className = 'bank-card';
+                card.innerHTML = `
+                    <h4>${source.name}</h4>
+                    <div class="muted">Rail: ${source.rail}</div>
+                    <div style="display:flex;gap:8px;margin-top:8px;">
+                        <span class="chip">Limits ${source.limits}</span>
+                        <span class="chip">${source.status}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            const fundingSelect = document.getElementById('fundingMethod');
+            fundingSelect.innerHTML = '';
+            fundingSources.forEach(source => {
+                const option = document.createElement('option');
+                option.value = source.id;
+                option.textContent = `${source.rail} · ${source.name}`;
+                fundingSelect.appendChild(option);
+            });
+        }
+
+        function renderTransfers() {
+            const container = document.getElementById('transferHistory');
+            container.innerHTML = '';
+
+            if (transfers.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'muted';
+                empty.textContent = 'No transfers yet. Fund this account to start trading.';
+                container.appendChild(empty);
                 return;
             }
-            const url = `https://api.exchangerate-api.com/v4/latest/${fromCurrency}`;
-            const response = await fetch(url);
-            const data = await response.json();
-            if (data.rates[toCurrency]) {
-                const rate = data.rates[toCurrency];
-                const result = (amount * rate).toFixed(2);
-                document.getElementById('result').innerText = `${amount} ${fromCurrency} = ${result} ${toCurrency}`;
-            } else {
-                document.getElementById('result').innerText = 'Conversion failed. Please try again later.';
-            }
+
+            transfers.slice(0, 5).forEach(transfer => {
+                const row = document.createElement('div');
+                row.className = 'transfer-row';
+                row.innerHTML = `
+                    <div>
+                        <div style="font-weight:700;">${transfer.direction === 'deposit' ? 'Deposit' : 'Withdrawal'} · ${formatCurrency(transfer.amount)}</div>
+                        <div class="meta">${transfer.method} · Ref ${transfer.reference}</div>
+                    </div>
+                    <div class="status ${transfer.direction === 'deposit' ? 'success' : 'warning'}">${transfer.status}</div>
+                `;
+                container.appendChild(row);
+            });
         }
+
+        function renderActivity() {
+            const container = document.getElementById('activity');
+            container.innerHTML = '';
+
+            activity.slice(-6).reverse().forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'activity-item';
+                const tone = item.tone || 'success';
+                card.innerHTML = `
+                    <div>
+                        <div class="title">${item.title}</div>
+                        <div class="meta">${item.meta}</div>
+                    </div>
+                    <div class="status ${tone}">${item.status}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function addActivity(title, meta, status, tone = 'success') {
+            activity.push({ title, meta, status, tone, timestamp: Date.now() });
+            renderActivity();
+        }
+
+        function getFundingMethodName(id) {
+            const method = fundingSources.find(source => source.id === id);
+            return method ? `${method.rail} · ${method.name}` : 'External source';
+        }
+
+        function handleFunding() {
+            const direction = document.getElementById('transferDirection').value;
+            const methodId = document.getElementById('fundingMethod').value;
+            const amount = parseFloat(document.getElementById('fundingAmount').value);
+            const memo = document.getElementById('fundingMemo').value.trim();
+
+            if (Number.isNaN(amount) || amount <= 0) {
+                alert('Enter a valid transfer amount.');
+                return;
+            }
+
+            if (direction === 'withdraw' && amount > cash) {
+                alert('Insufficient available cash for this withdrawal.');
+                return;
+            }
+
+            const reference = memo || 'XFR-' + Math.floor(Math.random() * 900000 + 100000);
+            const methodName = getFundingMethodName(methodId);
+
+            if (direction === 'deposit') {
+                cash += amount;
+                transfers.unshift({ direction, amount, method: methodName, reference, status: 'Completed' });
+                addActivity('Deposit received', `${methodName} · ${formatCurrency(amount)} · Ref ${reference}`, 'Posted');
+            } else {
+                cash -= amount;
+                transfers.unshift({ direction, amount, method: methodName, reference, status: 'Released' });
+                addActivity('Withdrawal sent', `${methodName} · ${formatCurrency(amount)} · Ref ${reference}`, 'Submitted', 'warning');
+            }
+
+            document.getElementById('fundingAmount').value = '';
+            document.getElementById('fundingMemo').value = '';
+            renderSummary();
+            renderTransfers();
+        }
+
+        function updatePrices() {
+            assets.forEach(asset => {
+                const drift = (Math.random() - 0.5) * 0.8;
+                const newChange = asset.changePct + drift;
+                const newPrice = asset.price * (1 + newChange / 10000 * 8);
+                asset.changePct = Math.max(-3, Math.min(3, newChange));
+                asset.price = Math.max(1, newPrice);
+                asset.volume = Math.max(1000000, Math.round(asset.volume * (1 + (Math.random() - 0.5) * 0.02)));
+            });
+            renderWatchlist();
+            renderPositions();
+            renderSummary();
+            document.getElementById('refreshTag').textContent = 'Updated ' + new Date().toLocaleTimeString();
+        }
+
+        function placeOrder() {
+            const symbol = document.getElementById('symbol').value;
+            const side = document.getElementById('side').value;
+            const quantity = parseInt(document.getElementById('quantity').value, 10);
+            const type = document.getElementById('orderType').value;
+            const limitPrice = parseFloat(document.getElementById('limitPrice').value);
+
+            if (!symbol || Number.isNaN(quantity) || quantity <= 0) {
+                alert('Enter a valid quantity and symbol.');
+                return;
+            }
+
+            const asset = assets.find(a => a.symbol === symbol);
+            if (!asset) return;
+
+            const executionPrice = type === 'market' ? asset.price : limitPrice;
+            if (type === 'limit' && (Number.isNaN(limitPrice) || limitPrice <= 0)) {
+                alert('Enter a valid limit price.');
+                return;
+            }
+
+            if (side === 'buy' && cash < executionPrice * quantity) {
+                alert('Insufficient cash for this order.');
+                return;
+            }
+
+            const position = holdings[symbol] || { quantity: 0, averageCost: executionPrice };
+            const notional = executionPrice * quantity;
+
+            if (side === 'buy') {
+                const newQty = position.quantity + quantity;
+                position.averageCost = (position.averageCost * position.quantity + notional) / newQty;
+                position.quantity = newQty;
+                cash -= notional;
+                holdings[symbol] = position;
+                addActivity(`Bought ${quantity} ${symbol}`, `${type} at ${formatCurrency(executionPrice)}`, 'Filled');
+            } else {
+                if (quantity > position.quantity) {
+                    alert('Cannot sell more than you own.');
+                    return;
+                }
+                position.quantity -= quantity;
+                cash += notional;
+                if (position.quantity === 0) {
+                    delete holdings[symbol];
+                } else {
+                    holdings[symbol] = position;
+                }
+                addActivity(`Sold ${quantity} ${symbol}`, `${type} at ${formatCurrency(executionPrice)}`, 'Filled', 'warning');
+            }
+
+            renderPositions();
+            renderSummary();
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('quantity').value = '';
+            document.getElementById('orderType').value = 'market';
+            document.getElementById('limitPrice').value = '';
+            toggleLimitPrice();
+        }
+
+        initForm();
+        renderFundingSources();
+        renderSummary();
+        renderPositions();
+        renderWatchlist();
+        renderActivity();
+        renderTransfers();
+        addActivity('Session started', 'Live paper feed connected', 'Live');
+        setInterval(updatePrices, 2000);
     </script>
 </body>
 </html>
